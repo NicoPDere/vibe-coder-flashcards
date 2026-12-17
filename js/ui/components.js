@@ -74,7 +74,7 @@ var mascotMouths = {
   sad:   '<path d="M29 44c2.5-3 11.5-3 14 0" stroke="#1b1030" stroke-width="3" stroke-linecap="round" fill="none"/>',
   hype:  '<path d="M27 41c3.5 5.5 14.5 5.5 18 0" stroke="#1b1030" stroke-width="3" stroke-linecap="round" fill="none"/>'
 };
-VCF.ui.mascotSVG = function(mood, size){
+VCF.ui.mascotFlatSVG = function(mood, size){
   size = size || 92;
   mood = mascotEyes[mood] ? mood : 'idle';
   // Ground shadow lives OUTSIDE .m-body so the body jumps above it; jump
@@ -100,11 +100,50 @@ VCF.ui.mascotSVG = function(mood, size){
     '</g>' +
     '</svg>';
 };
+// --- glossy 3D mascot (Higgsfield pose renders, see assets/mascot/poses) ---
+// Each mood maps to a pose picture. The old flat SVG above stays as a
+// fallback if a picture can't load (offline first run, old cache).
+var MOOD_POSE = { idle: 'idle', happy: 'wave', hype: 'celebrate', sad: 'oops',
+  think: 'thinking', explain: 'explain', wave: 'wave', celebrate: 'celebrate', oops: 'oops' };
+// Pose -> which of the existing mood animations it borrows.
+var POSE_ANIM = { idle: 'idle', wave: 'happy', celebrate: 'hype', oops: 'sad', thinking: 'idle', explain: 'idle' };
+function poseOf(mood){ return MOOD_POSE[mood] || 'idle'; }
+function poseSrc(pose){ return 'assets/mascot/poses/mascot-' + pose + '.webp'; }
+VCF.ui.mascotSVG = function(mood, size){
+  size = size || 92;
+  var pose = poseOf(mood);
+  return '<div class="mascot mascot-3d mood-' + POSE_ANIM[pose] + ' pose-' + pose + '" style="width:' + size + 'px;height:' + size + 'px" aria-hidden="true">' +
+    '<div class="m-shadow"></div>' +
+    '<div class="m-body"><img class="m-img" src="' + poseSrc(pose) + '" width="' + size + '" height="' + size + '" alt="" draggable="false" decoding="async"></div>' +
+    '</div>';
+};
+// Swap an on-screen mascot to another pose with a small squash-and-pop.
+VCF.ui.mascotPose = function(wrap, mood){
+  if (!wrap) return;
+  var m = wrap.querySelector('.mascot-3d');
+  var img = m && m.querySelector('.m-img');
+  if (!img) return;
+  var pose = poseOf(mood);
+  m.className = 'mascot mascot-3d mood-' + POSE_ANIM[pose] + ' pose-' + pose;
+  img.src = poseSrc(pose);
+  if (VCF.fx.reduced()) return;
+  void m.offsetWidth;
+  m.classList.add('m-swap');
+  setTimeout(function(){ m.classList.remove('m-swap'); }, 420);
+};
+// Warm the cache so pose swaps never flash.
+VCF.ui.preloadMascot = function(){
+  ['idle','wave','thinking','explain','oops','celebrate'].forEach(function(p){ var i = new Image(); i.src = poseSrc(p); });
+};
 VCF.ui.mascot = function(mood, size){
   // Inline SVG on purpose: crisp at any scale, ~1KB, animates cleanly, and the
   // official app icon was generated from this exact character.
   var wrap = U.el('div', 'mascot-wrap');
   wrap.innerHTML = VCF.ui.mascotSVG(mood, size || 92);
+  var img = wrap.querySelector('.m-img');
+  if (img) img.addEventListener('error', function(){
+    wrap.innerHTML = VCF.ui.mascotFlatSVG(mood, size || 92);
+  }, { once: true });
   // Idle life: an occasional spontaneous hop. Timer self-clears once the
   // mascot leaves the DOM.
   if (!VCF.fx.reduced() && mood !== 'sad'){

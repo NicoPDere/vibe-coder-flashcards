@@ -87,6 +87,7 @@ VCF.games.quiz = {
       // gave the answer away.
       frame.body.innerHTML =
         '<div class="quiz-q">' +
+          '<div class="quiz-buddy"></div>' +
           '<div class="quiz-visual" style="color:' + color + '">' + visual + '</div>' +
           '<span class="cat-chip"><span class="cat-dot" style="background:' + color + '"></span>' +
             U.esc(deck.name) + (cat ? ' · ' + U.esc(cat.label) : '') + '</span>' +
@@ -101,6 +102,10 @@ VCF.games.quiz = {
         '<button class="btn primary quiz-next hidden">Next</button>';
 
       refreshHead();
+
+      // Robot buddy: thinks while you pick, then reacts to the answer.
+      var buddy = VCF.ui.mascot('think', 78);
+      U.$('.quiz-buddy', frame.body).appendChild(buddy);
 
       // A resting cursor would "hover" whatever option renders beneath it,
       // making the new question look pre-selected. Suppress hover styling
@@ -140,6 +145,8 @@ VCF.games.quiz = {
             var r = btn.getBoundingClientRect();
             VCF.fx.xpFloat(r.left + r.width / 2, r.top, '+' + gained + ' XP');
             btn.classList.add('bounce');
+            VCF.ui.mascotPose(buddy, 'celebrate');
+            VCF.ui.mascotReact(buddy, 'hop', { silent: true });
           } else {
             combo = 0;
             xpEarned += 2;
@@ -148,6 +155,8 @@ VCF.games.quiz = {
             VCF.haptics.fail();
             frame.body.classList.add('shake');
             setTimeout(function(){ frame.body.classList.remove('shake'); }, 450);
+            VCF.ui.mascotPose(buddy, 'oops');
+            setTimeout(function(){ if (buddy.isConnected) VCF.ui.mascotPose(buddy, 'explain'); }, 1100);
           }
           VCF.store.save();
           idx++;

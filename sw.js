@@ -1,6 +1,6 @@
 // Service worker: offline-first app shell.
 // Bump CACHE_VERSION on every deploy so clients pick up new files.
-var CACHE_VERSION = 'vcf-v25';
+var CACHE_VERSION = 'vcf-v26';
 var FONT_CACHE = 'vcf-fonts-v1';
 
 var SHELL = [
@@ -46,7 +46,13 @@ var SHELL = [
   './data/deck-sql.js',
   './data/deck-python.js',
   './data/deck-css.js',
-  './data/deck-react.js'
+  './data/deck-react.js',
+  './assets/mascot/poses/mascot-idle.webp',
+  './assets/mascot/poses/mascot-wave.webp',
+  './assets/mascot/poses/mascot-thinking.webp',
+  './assets/mascot/poses/mascot-explain.webp',
+  './assets/mascot/poses/mascot-oops.webp',
+  './assets/mascot/poses/mascot-celebrate.webp'
 ];
 
 // Nice-to-have: cached individually so a missing file can't fail the install.

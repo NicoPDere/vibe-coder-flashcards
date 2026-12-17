@@ -35,6 +35,9 @@ if (s.migratedFromV1 && !s.migratedFromV1.toasted){
   }, 800);
 }
 
+// Load the robot's pose pictures in the background so pose swaps never flash.
+setTimeout(function(){ VCF.ui.preloadMascot && VCF.ui.preloadMascot(); }, 1200);
+
 // Ask the browser not to evict our storage (no-op where unsupported).
 if (navigator.storage && navigator.storage.persist){
   try { navigator.storage.persist().catch(function(){}); } catch(e){}
