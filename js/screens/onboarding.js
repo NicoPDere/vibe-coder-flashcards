@@ -1,4 +1,4 @@
-// First-run onboarding: welcome -> pick decks -> daily goal -> token-savings
+// First-run onboarding: welcome -> experience level -> pick decks -> daily goal -> token-savings
 // pitch. Skippable, ~45 seconds, heavy on mascot joy.
 (function(){
 var U = VCF.util;
@@ -12,17 +12,19 @@ VCF.screens.onboarding = {
   _step: 0,
   _decks: {},
   _goal: 'regular',
+  _level: 'new',
 
   mount: function(root){
     this._step = 0;
     this._decks = {};
     this._goal = 'regular';
+    this._level = 'new';
     var el = U.el('div', 'screen ob-screen');
     el.innerHTML =
       '<button class="ghost-btn ob-skip">Skip</button>' +
       '<div class="ob-body" id="obBody"></div>' +
       '<div class="ob-foot">' +
-        '<div class="ob-dots">' + [0,1,2,3].map(function(i){ return '<span class="ob-dot" data-i="' + i + '"></span>'; }).join('') + '</div>' +
+        '<div class="ob-dots">' + [0,1,2,3,4].map(function(i){ return '<span class="ob-dot" data-i="' + i + '"></span>'; }).join('') + '</div>' +
         '<button class="btn primary ob-next" id="obNext">Continue</button>' +
       '</div>';
     root.appendChild(el);
@@ -40,7 +42,7 @@ VCF.screens.onboarding = {
       var now = Date.now();
       if (now - lastAdvance < 350) return;
       lastAdvance = now;
-      if (self._step === 3) return self.finish();
+      if (self._step === 4) return self.finish();
       self._step++;
       self.render();
     });
@@ -77,7 +79,7 @@ VCF.screens.onboarding = {
       body.innerHTML =
         '<div class="ob-mascot"></div>' +
         '<h1 class="ob-title">Learn the words.<br><span class="grad-text">Ship the app.</span></h1>' +
-        '<p class="ob-sub">' + VCF.deckList().reduce(function(n, d){ return n + d.cards.length; }, 0) + ' illustrated flashcards that make you fluent with your AI: prompting, how LLMs work, AI coding tools, plus JavaScript, Terminal, git, SwiftUI, SQL, Python, CSS, React, and the art of vibe coding itself.</p>';
+        '<p class="ob-sub">' + VCF.deckList().reduce(function(n, d){ return n + d.cards.length; }, 0) + ' illustrated flashcards that take you from "what is AI?" to building your own app: how to talk to AI, free vs paid, connectors, coding tools, and the words behind it all.</p>';
       var m = VCF.ui.mascot('hype', 130);
       U.$('.ob-mascot', body).appendChild(m);
       setTimeout(function(){ VCF.ui.mascotReact(m, 'double'); }, 450);
@@ -85,6 +87,36 @@ VCF.screens.onboarding = {
     }
 
     if (this._step === 1){
+      var levels = [
+        { id: 'new', name: 'Brand new', sub: 'I have barely used AI. Start me from zero' },
+        { id: 'some', name: 'A little', sub: 'I chat with AI but have not built an app yet' },
+        { id: 'builder', name: 'I build with it', sub: 'I use AI coding tools. Show me everything' }
+      ];
+      body.innerHTML =
+        '<h1 class="ob-title">How new are you to AI?</h1>' +
+        '<p class="ob-sub">No wrong answer. We will start you in the right place, and you can change it in Settings.</p>' +
+        '<div class="ob-goals ob-levels"></div>';
+      var lw = U.$('.ob-levels', body);
+      levels.forEach(function(l){
+        var c = U.el('button', 'ob-goal' + (self._level === l.id ? ' sel' : ''));
+        c.innerHTML = '<b>' + l.name + '</b><em>' + l.sub + '</em>';
+        c.addEventListener('click', function(){
+          self._level = l.id;
+          U.$$('.ob-goal', lw).forEach(function(x){ x.classList.remove('sel'); });
+          c.classList.add('sel');
+          VCF.store.state.settings.builder = l.id === 'builder';
+          VCF.applyLevel();
+          VCF.audio.play('select');
+          VCF.haptics.tap();
+        });
+        lw.appendChild(c);
+      });
+      VCF.store.state.settings.builder = self._level === 'builder';
+      VCF.applyLevel();
+      next.textContent = 'Continue';
+    }
+
+    if (this._step === 2){
       body.innerHTML =
         '<h1 class="ob-title">What are you building?</h1>' +
         '<p class="ob-sub">Pick the decks you care about. They go front and center. You can play all of them anytime.</p>' +
@@ -96,6 +128,7 @@ VCF.screens.onboarding = {
         chip.innerHTML = '<div class="ob-deck-icon">' + deck.icon + '</div>' +
           '<span style="color:' + deck.color + '">' + U.esc(deck.name) + '</span>' +
           '<em>' + deck.cards.length + ' cards</em>';
+        if (deck.id === 'start' && self._level !== 'builder' && self._decks.start === undefined){ self._decks.start = true; chip.classList.add('sel'); }
         chip.addEventListener('click', function(){
           self._decks[deck.id] = !self._decks[deck.id];
           chip.classList.toggle('sel', self._decks[deck.id]);
@@ -107,7 +140,7 @@ VCF.screens.onboarding = {
       next.textContent = 'Continue';
     }
 
-    if (this._step === 2){
+    if (this._step === 3){
       var goals = [
         { id: 'chill', name: 'Chill', sub: '~5 min a day', flames: 1 },
         { id: 'regular', name: 'Regular', sub: '~10 min a day', flames: 2 },
@@ -136,7 +169,7 @@ VCF.screens.onboarding = {
       next.textContent = 'Continue';
     }
 
-    if (this._step === 3){
+    if (this._step === 4){
       var chosen = Object.keys(this._decks).filter(function(k){ return self._decks[k]; });
       var cardCount = 0;
       (chosen.length ? chosen : Object.keys(VCF.decks)).forEach(function(id){

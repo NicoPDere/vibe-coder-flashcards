@@ -6,11 +6,11 @@
 
 **Learn the words. Ship the app.**
 
-718 illustrated flashcards that make you fluent with your AI — the vocabulary, prompts, and workflows behind AI-assisted development.
+781 illustrated flashcards that make you fluent with your AI — the vocabulary, prompts, and workflows behind AI-assisted development.
 
 [**▶ Open the app**](https://cards.evergreencontent.app) · [App Store](https://apps.apple.com/app/id6794836223) · [Google Play](https://play.google.com/store/apps/details?id=app.evergreencontent.cards) · [Buy me a coffee ☕](https://buymeacoffee.com/nicopdev)
 
-`718 cards` · `13 decks` · `6 game modes` · installable PWA · works offline · zero dependencies
+`781 cards` · `14 decks` · `6 game modes` · installable PWA · works offline · zero dependencies
 
 </div>
 
@@ -22,7 +22,7 @@ A learning app for "vibe coders" — beginners, designers, and indie hackers who
 
 Every card has four parts: the concept, a plain-English description, **the prompt to say to your AI**, and a copy-paste example.
 
-**Decks:** Vibe Coding · Prompt Craft · How LLMs Work · AI Coding Tools · AI Failure Modes · JavaScript · Terminal · Dev Setup (environments + real git workflows) · SwiftUI · SQL · Python · CSS · React
+**Decks:** Start Here · Vibe Coding · Prompt Craft · How LLMs Work · AI Coding Tools · AI Failure Modes · JavaScript · Terminal · Dev Setup (environments + real git workflows) · SwiftUI · SQL · Python · CSS · React
 
 ## Why it exists
 
@@ -48,7 +48,7 @@ The interesting part, if you're here to look at the engineering:
 - **Everything on-device.** All progress lives in a single `localStorage` key. No accounts, no server, no analytics, no tracking — the app has no backend of its own.
 - **Offline-first PWA.** A service worker precaches the whole shell; once loaded it runs with the network unplugged. Installs to the home screen and launches fullscreen like a native app.
 - **Synthesized audio.** Every sound — flips, combos, level-up fanfares — is generated live with the Web Audio API. Zero audio files ship.
-- **Hand-drawn everything.** All 718 card illustrations, deck icons, badges, and the animated mascot are inline SVG. The one raster asset is the app icon.
+- **Hand-drawn everything.** All 781 card illustrations, deck icons, badges, and the animated mascot are inline SVG. The one raster asset is the app icon.
 - **A hidden self-test** at `#/selftest` runs 38 logic assertions (SRS transitions, streak/date math, save migration, quest seeding) in the browser — the app checks its own core logic on demand.
 
 ## Architecture

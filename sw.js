@@ -1,6 +1,6 @@
 // Service worker: offline-first app shell.
 // Bump CACHE_VERSION on every deploy so clients pick up new files.
-var CACHE_VERSION = 'vcf-v25';
+var CACHE_VERSION = 'vcf-v26';
 var FONT_CACHE = 'vcf-fonts-v1';
 
 var SHELL = [
@@ -33,6 +33,7 @@ var SHELL = [
   './js/games/match.js',
   './js/games/daily.js',
   './js/app.js',
+  './data/deck-start.js',
   './data/deck-vibe.js',
   './data/deck-prompt.js',
   './data/deck-llm.js',
