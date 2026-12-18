@@ -47,18 +47,24 @@ var SHELL = [
   './data/deck-python.js',
   './data/deck-css.js',
   './data/deck-react.js',
-  './assets/mascot/poses/mascot-idle.webp',
-  './assets/mascot/poses/mascot-wave.webp',
-  './assets/mascot/poses/mascot-thinking.webp',
-  './assets/mascot/poses/mascot-explain.webp',
-  './assets/mascot/poses/mascot-oops.webp',
-  './assets/mascot/poses/mascot-celebrate.webp'
+  './assets/mascot/robot/robot-idle.webp',
+  './assets/mascot/robot/robot-wave.webp',
+  './assets/mascot/robot/robot-thinking.webp',
+  './assets/mascot/robot/robot-explain.webp',
+  './assets/mascot/robot/robot-oops.webp',
+  './assets/mascot/robot/robot-celebrate.webp'
 ];
 
 // Nice-to-have: cached individually so a missing file can't fail the install.
 // Left out on purpose: landing.html and its 1.5 MB mascot image (the app never
 // shows them) and assets/og-image.png (only link-preview crawlers fetch it).
 var OPTIONAL = [
+  './assets/mascot/robot/robot-idle-anim.webp',
+  './assets/mascot/robot/robot-wave-anim.webp',
+  './assets/mascot/robot/robot-thinking-anim.webp',
+  './assets/mascot/robot/robot-explain-anim.webp',
+  './assets/mascot/robot/robot-oops-anim.webp',
+  './assets/mascot/robot/robot-celebrate-anim.webp',
   './assets/icons/favicon.png',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',

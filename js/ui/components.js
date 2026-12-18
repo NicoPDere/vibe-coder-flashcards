@@ -100,57 +100,92 @@ VCF.ui.mascotFlatSVG = function(mood, size){
     '</g>' +
     '</svg>';
 };
-// --- glossy 3D mascot (Higgsfield pose renders, see assets/mascot/poses) ---
-// Each mood maps to a pose picture. The old flat SVG above stays as a
-// fallback if a picture can't load (offline first run, old cache).
+// --- animated glossy 3D mascot (Higgsfield clips, see assets/mascot/robot) ---
+// Each mood maps to a short clip of the robot (animated WebP with a
+// transparent background) plus a still first frame. The still shows at once
+// and under reduced motion; the clip takes over as soon as it's loaded. The
+// old flat SVG above stays as a fallback if a picture can't load.
 var MOOD_POSE = { idle: 'idle', happy: 'wave', hype: 'celebrate', sad: 'oops',
   think: 'thinking', explain: 'explain', wave: 'wave', celebrate: 'celebrate', oops: 'oops' };
-// Pose -> which of the existing mood animations it borrows.
-var POSE_ANIM = { idle: 'idle', wave: 'happy', celebrate: 'hype', oops: 'sad', thinking: 'idle', explain: 'idle' };
+// Clips that tell a little story play once, then the robot settles back to
+// its resting loop (idle, or thinking during a quiz question).
+var ONE_SHOT = { wave: 1, celebrate: 1, oops: 1, explain: 1 };
+var CLIP_MS = { celebrate: 2600 }; // others run about 4 s
+var POSES = ['idle','wave','thinking','explain','oops','celebrate'];
+var clipBlobs = {};
 function poseOf(mood){ return MOOD_POSE[mood] || 'idle'; }
-function poseSrc(pose){ return 'assets/mascot/poses/mascot-' + pose + '.webp'; }
+function stillSrc(pose){ return 'assets/mascot/robot/robot-' + pose + '.webp'; }
+function clipSrc(pose){ return 'assets/mascot/robot/robot-' + pose + '-anim.webp'; }
+// A fresh blob: URL per play makes the clip start from its first frame
+// every time, even when the same clip played a moment ago.
+function setClip(img, pose){
+  if (img._blobUrl){ URL.revokeObjectURL(img._blobUrl); img._blobUrl = null; }
+  if (VCF.fx.reduced()){ img.src = stillSrc(pose); return; }
+  if (clipBlobs[pose]){
+    img._blobUrl = URL.createObjectURL(clipBlobs[pose]);
+    img.src = img._blobUrl;
+  } else {
+    img.src = clipSrc(pose);
+  }
+}
 VCF.ui.mascotSVG = function(mood, size){
   size = size || 92;
   var pose = poseOf(mood);
-  return '<div class="mascot mascot-3d mood-' + POSE_ANIM[pose] + ' pose-' + pose + '" style="width:' + size + 'px;height:' + size + 'px" aria-hidden="true">' +
+  return '<div class="mascot mascot-3d pose-' + pose + '" style="width:' + size + 'px;height:' + size + 'px" aria-hidden="true">' +
     '<div class="m-shadow"></div>' +
-    '<div class="m-body"><img class="m-img" src="' + poseSrc(pose) + '" width="' + size + '" height="' + size + '" alt="" draggable="false" decoding="async"></div>' +
+    '<div class="m-body"><img class="m-img" src="' + stillSrc(pose) + '" width="' + size + '" height="' + size + '" alt="" draggable="false" decoding="async"></div>' +
     '</div>';
 };
-// Swap an on-screen mascot to another pose with a small squash-and-pop.
-VCF.ui.mascotPose = function(wrap, mood){
+// Play a mood's clip on an on-screen mascot. One-shot clips return to
+// `rest` (default: the mascot's resting pose) when they finish.
+VCF.ui.mascotPose = function(wrap, mood, rest){
   if (!wrap) return;
   var m = wrap.querySelector('.mascot-3d');
   var img = m && m.querySelector('.m-img');
   if (!img) return;
   var pose = poseOf(mood);
-  m.className = 'mascot mascot-3d mood-' + POSE_ANIM[pose] + ' pose-' + pose;
-  img.src = poseSrc(pose);
+  rest = rest || wrap._rest || 'idle';
+  m.className = 'mascot mascot-3d pose-' + pose;
+  setClip(img, pose);
+  clearTimeout(wrap._restTimer);
+  if (ONE_SHOT[pose] && poseOf(rest) !== pose){
+    wrap._restTimer = setTimeout(function(){
+      if (wrap.isConnected) VCF.ui.mascotPose(wrap, rest, rest);
+    }, CLIP_MS[pose] || 4000);
+  }
   if (VCF.fx.reduced()) return;
   void m.offsetWidth;
   m.classList.add('m-swap');
   setTimeout(function(){ m.classList.remove('m-swap'); }, 420);
 };
-// Warm the cache so pose swaps never flash.
+// Load every clip once in the background (about 2.8 MB in total), so later
+// plays are instant and work offline.
 VCF.ui.preloadMascot = function(){
-  ['idle','wave','thinking','explain','oops','celebrate'].forEach(function(p){ var i = new Image(); i.src = poseSrc(p); });
+  if (!window.fetch || !window.URL || !URL.createObjectURL) return;
+  POSES.forEach(function(p){
+    new Image().src = stillSrc(p);
+    if (clipBlobs[p]) return;
+    fetch(clipSrc(p)).then(function(r){ return r.ok ? r.blob() : null; })
+      .then(function(b){ if (b) clipBlobs[p] = b; }).catch(function(){});
+  });
 };
-VCF.ui.mascot = function(mood, size){
-  // Inline SVG on purpose: crisp at any scale, ~1KB, animates cleanly, and the
-  // official app icon was generated from this exact character.
+// rest: the pose to settle into after a one-shot clip (default idle).
+VCF.ui.mascot = function(mood, size, rest){
   var wrap = U.el('div', 'mascot-wrap');
   wrap.innerHTML = VCF.ui.mascotSVG(mood, size || 92);
+  wrap._rest = rest || (ONE_SHOT[poseOf(mood)] ? 'idle' : mood);
   var img = wrap.querySelector('.m-img');
-  if (img) img.addEventListener('error', function(){
-    wrap.innerHTML = VCF.ui.mascotFlatSVG(mood, size || 92);
-  }, { once: true });
-  // Idle life: an occasional spontaneous hop. Timer self-clears once the
-  // mascot leaves the DOM.
-  if (!VCF.fx.reduced() && mood !== 'sad'){
-    var t = setInterval(function(){
-      if (!wrap.isConnected){ clearInterval(t); return; }
-      if (Math.random() < 0.45) VCF.ui.mascotReact(wrap, 'hop', { silent: true });
-    }, 4500 + Math.random() * 4000);
+  if (img){
+    img.addEventListener('error', function(){
+      if (img._fellBack) return;
+      img._fellBack = true;
+      wrap.innerHTML = VCF.ui.mascotFlatSVG(mood, size || 92);
+    }, { once: true });
+    // Swap the still for the moving clip once the still is up.
+    if (!VCF.fx.reduced()) setTimeout(function(){
+      if (wrap.isConnected) VCF.ui.mascotPose(wrap, mood);
+      var m = wrap.querySelector('.mascot-3d'); if (m) m.classList.remove('m-swap');
+    }, 60);
   }
   return wrap;
 };
@@ -166,7 +201,7 @@ VCF.ui.mascotReact = function(wrap, kind, opts){
   ['hop','jump','double','flip'].forEach(function(k){ wrap.classList.remove('m-do-' + k); });
   void wrap.offsetWidth;
   wrap.classList.add('m-do-' + kind);
-  if (!(opts && opts.silent) && Math.random() < REACT_SOUND_CHANCE[kind]) VCF.audio.play('boing');
+  if (!(opts && opts.silent) && Math.random() < REACT_SOUND_CHANCE[kind]) VCF.audio.play('robotHappy');
   setTimeout(function(){ wrap.classList.remove('m-do-' + kind); }, REACT_MS[kind]);
 };
 

@@ -343,26 +343,20 @@ body.in-game #toasts{bottom:calc(var(--sab) + 20px)}
 .mascot.mood-sad .m-eyes{animation:m-blink 7s infinite;transform-origin:center}
 .mascot.mood-sad .m-ball{animation:none;opacity:.55}
 
-/* ---- glossy 3D mascot (picture poses) ----
-   Reuses the moods and one-shot jumps above (they target .m-body/.m-shadow),
-   and adds a slow float, a breathing glow and a pop when the pose changes. */
+/* ---- animated glossy 3D mascot (Higgsfield clips) ----
+   The clips carry the character's own motion, so the old CSS moods are
+   switched off here. Kept: a breathing glow behind it, a soft ground shadow,
+   a pop when the clip changes, and the one-shot jumps (they come later in
+   this file, so they still win). */
 .mascot-3d{position:relative;display:inline-block;isolation:isolate;filter:none}
-.mascot-3d::before{content:'';position:absolute;inset:16% 14% 10%;border-radius:50%;z-index:-1;
-  background:radial-gradient(circle,rgba(157,123,255,.42),rgba(255,122,200,.12) 45%,transparent 70%);
+.mascot-3d::before{content:'';position:absolute;inset:18% 16% 10%;border-radius:50%;z-index:-1;
+  background:radial-gradient(circle,rgba(157,123,255,.38),rgba(255,122,200,.1) 45%,transparent 70%);
   animation:m-aura 3.4s ease-in-out infinite}
-.mascot-3d .m-body{position:absolute;inset:0}
-.mascot-3d .m-img{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none;
-  animation:m-float 3.4s ease-in-out infinite;transform-origin:50% 100%}
-.mascot-3d .m-shadow{position:absolute;left:31%;right:31%;bottom:1%;height:5%;border-radius:50%;background:#000;opacity:.38;filter:blur(2px)}
-.mascot-3d.pose-celebrate .m-img{animation:m-float 1.05s ease-in-out infinite}
-.mascot-3d.pose-oops .m-img{animation:m-wobble 2.6s ease-in-out infinite}
-.mascot-3d.pose-thinking .m-img{animation:m-ponder 3.8s ease-in-out infinite}
+.mascot.mascot-3d .m-body{position:absolute;inset:0;animation:none;transform-origin:50% 100%}
+.mascot-3d .m-img{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none;transform-origin:50% 100%}
+.mascot.mascot-3d .m-shadow{position:absolute;left:32%;right:32%;bottom:4%;height:5%;border-radius:50%;background:#000;opacity:.34;filter:blur(2px);animation:none}
 .mascot-3d.m-swap .m-img{animation:m-pop .4s cubic-bezier(.3,1.6,.5,1) both}
-.mascot-3d.mood-sad .m-body{rotate:0deg}
-@keyframes m-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5%)}}
-@keyframes m-wobble{0%,100%{transform:rotate(0)}20%{transform:rotate(-3deg)}40%{transform:rotate(2.5deg)}60%{transform:rotate(-1.5deg)}80%{transform:rotate(0)}}
-@keyframes m-ponder{0%,100%{transform:rotate(0) translateY(0)}50%{transform:rotate(-2.5deg) translateY(-2%)}}
-@keyframes m-pop{0%{transform:scale(.82,1.12)}55%{transform:scale(1.08,.94)}100%{transform:scale(1,1)}}
+@keyframes m-pop{0%{transform:scale(.9,1.06)}55%{transform:scale(1.04,.97)}100%{transform:scale(1,1)}}
 @keyframes m-aura{0%,100%{opacity:.7;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
 @media (prefers-reduced-motion: reduce){
   .mascot-3d::before,.mascot-3d .m-img{animation:none!important}

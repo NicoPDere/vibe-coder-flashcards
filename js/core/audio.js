@@ -26,6 +26,28 @@ function unlock(){
 }
 document.addEventListener('pointerdown', unlock, { once: true, capture: true });
 
+// Soft master bus: a gentle low-pass takes the edge off every sound, a
+// light compressor keeps chords from spiking, and a short, quiet echo adds a
+// little room so sounds feel warm instead of beepy.
+var bus = null;
+function out(){
+  var c = getCtx();
+  if (!c) return null;
+  if (bus) return bus;
+  var lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200; lp.Q.value = 0.5;
+  var comp = c.createDynamicsCompressor();
+  comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 3;
+  comp.attack.value = 0.004; comp.release.value = 0.18;
+  var dl = c.createDelay(0.5); dl.delayTime.value = 0.085;
+  var fb = c.createGain(); fb.gain.value = 0.22;
+  var wet = c.createGain(); wet.gain.value = 0.16;
+  var dlf = c.createBiquadFilter(); dlf.type = 'lowpass'; dlf.frequency.value = 2600;
+  lp.connect(comp); comp.connect(c.destination);
+  lp.connect(dl); dl.connect(dlf); dlf.connect(fb); fb.connect(dl); dlf.connect(wet); wet.connect(comp);
+  bus = lp;
+  return bus;
+}
+
 // One oscillator note. slide = target frequency to glide to over the duration.
 function tone(opts){
   var c = getCtx();
@@ -40,8 +62,17 @@ function tone(opts){
   g.gain.setValueAtTime(0, t0);
   g.gain.linearRampToValueAtTime(vol, t0 + (opts.attack || 0.006));
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + opts.dur);
-  osc.connect(g); g.connect(c.destination);
+  osc.connect(g); g.connect(out() || c.destination);
   osc.start(t0); osc.stop(t0 + opts.dur + 0.05);
+}
+
+// Soft mallet note (kalimba / marimba feel): a round sine body plus a very
+// quiet, fast-fading overtone for the 'tok' at the start.
+function pluck(freq, opts){
+  opts = opts || {};
+  var d = opts.delay || 0, v = opts.vol != null ? opts.vol : 0.14, dur = opts.dur || 0.32;
+  tone({ freq: freq, dur: dur, type: 'sine', vol: v, delay: d, attack: 0.004 });
+  tone({ freq: freq * 4, dur: 0.06, type: 'sine', vol: v * 0.22, delay: d, attack: 0.002 });
 }
 
 // Filtered noise burst (swooshes, pops).
@@ -66,7 +97,7 @@ function noise(opts){
   g.gain.setValueAtTime(0, t0);
   g.gain.linearRampToValueAtTime(vol, t0 + 0.01);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  src.connect(f); f.connect(g); g.connect(c.destination);
+  src.connect(f); f.connect(g); g.connect(out() || c.destination);
   src.start(t0);
 }
 
@@ -78,33 +109,41 @@ var SFX = {
   swoosh:  function(){ noise({ freq: 400, slide: 1800, dur: 0.22, vol: 0.09, q: 1 }); },
   swooshBack: function(){ noise({ freq: 1800, slide: 320, dur: 0.22, vol: 0.045, q: 1 }); },
   pop:     function(){ tone({ freq: 320, slide: 620, dur: 0.09, type: 'triangle', vol: 0.2 }); },
-  tap:     function(){ tone({ freq: 700, dur: 0.05, type: 'sine', vol: 0.07 }); },
-  select:  function(){ tone({ freq: 523.25, dur: 0.08, type: 'triangle', vol: 0.13 });
-                       tone({ freq: 783.99, dur: 0.12, type: 'sine', vol: 0.09, delay: 0.045 }); },
+  tap:     function(){ pluck(880, { dur: 0.09, vol: 0.06 }); },
+  select:  function(){ pluck(523.25, { dur: 0.16, vol: 0.11 });
+                       pluck(783.99, { dur: 0.22, vol: 0.09, delay: 0.05 }); },
   // Light, high chirp — audible but soft, never low/froggy.
   boing:   function(){ tone({ freq: 780, slide: 1560, dur: 0.13, type: 'triangle', vol: 0.09 });
                        tone({ freq: 1560, slide: 1180, dur: 0.1, type: 'sine', vol: 0.055, delay: 0.1 }); },
+  // The robot's own little voice: a quick, bubbly 'bee-boo-bee'.
+  robotHappy: function(){ tone({ freq: 880, slide: 1320, dur: 0.08, type: 'sine', vol: 0.07 });
+                          tone({ freq: 1175, slide: 990, dur: 0.07, type: 'sine', vol: 0.06, delay: 0.08 });
+                          tone({ freq: 1320, slide: 1760, dur: 0.1, type: 'sine', vol: 0.06, delay: 0.15 }); },
+  robotOops:  function(){ tone({ freq: 740, slide: 520, dur: 0.16, type: 'sine', vol: 0.06 });
+                          tone({ freq: 620, slide: 700, dur: 0.12, type: 'sine', vol: 0.05, delay: 0.17 }); },
   toggleOn:  function(){ tone({ freq: 440, dur: 0.07, type: 'sine', vol: 0.12 });
                          tone({ freq: 659.25, dur: 0.11, type: 'sine', vol: 0.12, delay: 0.06 }); },
   toggleOff: function(){ tone({ freq: 659.25, dur: 0.07, type: 'sine', vol: 0.12 });
                          tone({ freq: 440, dur: 0.11, type: 'sine', vol: 0.1, delay: 0.06 }); },
-  correct: function(){ tone({ freq: 659.25, dur: 0.12, type: 'sine', vol: 0.16 });
-                       tone({ freq: 987.77, dur: 0.2, type: 'sine', vol: 0.14, delay: 0.09 }); },
-  wrong:   function(){ tone({ freq: 196, dur: 0.22, type: 'sawtooth', vol: 0.08 });
-                       tone({ freq: 185, dur: 0.26, type: 'sawtooth', vol: 0.06, delay: 0.02 }); },
+  // Two warm rising mallet notes: a friendly 'ding-ding'.
+  correct: function(){ pluck(659.25, { dur: 0.22, vol: 0.15 });
+                       pluck(987.77, { dur: 0.4, vol: 0.13, delay: 0.09 }); },
+  // Gentle 'oh-oh': two soft falling notes, never a harsh buzz.
+  wrong:   function(){ pluck(392, { dur: 0.2, vol: 0.1 });
+                       tone({ freq: 330, slide: 294, dur: 0.34, type: 'sine', vol: 0.09, delay: 0.13, attack: 0.02 }); },
   combo:   function(n){ var f = PENTA[Math.min(PENTA.length - 1, Math.max(0, (n || 1) - 1))];
-                        tone({ freq: f, dur: 0.14, type: 'triangle', vol: 0.16 });
-                        tone({ freq: f * 2, dur: 0.1, type: 'sine', vol: 0.05, delay: 0.03 }); },
-  tick:    function(){ tone({ freq: 1250, dur: 0.04, type: 'square', vol: 0.045 }); },
-  timeup:  function(){ tone({ freq: 440, dur: 0.25, type: 'triangle', vol: 0.15 });
-                       tone({ freq: 330, dur: 0.4, type: 'triangle', vol: 0.15, delay: 0.2 }); },
-  match:   function(){ tone({ freq: 523.25, dur: 0.14, vol: 0.14 });
-                       tone({ freq: 783.99, dur: 0.22, vol: 0.12, delay: 0.06 }); },
+                        pluck(f, { dur: 0.3, vol: 0.15 });
+                        pluck(f * 1.5, { dur: 0.36, vol: 0.08, delay: 0.07 }); },
+  tick:    function(){ pluck(1175, { dur: 0.05, vol: 0.05 }); },
+  timeup:  function(){ pluck(523.25, { dur: 0.3, vol: 0.12 });
+                       pluck(392, { dur: 0.5, vol: 0.12, delay: 0.18 }); },
+  match:   function(){ pluck(523.25, { dur: 0.24, vol: 0.13 });
+                       pluck(783.99, { dur: 0.34, vol: 0.11, delay: 0.07 }); },
   badge:   function(){ [659.25, 830.61, 987.77, 1318.5].forEach(function(f, i){
-                         tone({ freq: f, dur: 0.3, type: 'sine', vol: 0.12, delay: i * 0.09 });
+                         pluck(f, { dur: 0.42, vol: 0.11, delay: i * 0.09 });
                        }); noise({ freq: 5000, dur: 0.35, vol: 0.03, delay: 0.3, q: 0.6 }); },
   levelup: function(){ [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function(f, i){
-                         tone({ freq: f, dur: 0.35, type: 'triangle', vol: 0.13, delay: i * 0.08 });
+                         pluck(f, { dur: 0.45, vol: 0.12, delay: i * 0.08 });
                        });
                        tone({ freq: 2093, dur: 0.5, type: 'sine', vol: 0.06, delay: 0.42 }); }
 };

@@ -90,7 +90,7 @@ VCF.screens.home = {
 
       '<div class="home-footer">Tap a deck to browse, flip to learn, play to remember.</div>';
 
-    var hm = VCF.ui.mascot(streak >= 3 ? 'hype' : 'wave', 96);
+    var hm = VCF.ui.mascot(streak >= 3 ? 'hype' : 'wave', 116);
     U.$('.home-hero-mascot', el).appendChild(hm);
     setTimeout(function(){ VCF.ui.mascotReact(hm, 'hop'); }, 500);
 

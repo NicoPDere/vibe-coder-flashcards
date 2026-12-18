@@ -104,7 +104,7 @@ VCF.games.quiz = {
       refreshHead();
 
       // Robot buddy: thinks while you pick, then reacts to the answer.
-      var buddy = VCF.ui.mascot('think', 78);
+      var buddy = VCF.ui.mascot('think', 84, 'think');
       U.$('.quiz-buddy', frame.body).appendChild(buddy);
 
       // A resting cursor would "hover" whatever option renders beneath it,
@@ -146,7 +146,6 @@ VCF.games.quiz = {
             VCF.fx.xpFloat(r.left + r.width / 2, r.top, '+' + gained + ' XP');
             btn.classList.add('bounce');
             VCF.ui.mascotPose(buddy, 'celebrate');
-            VCF.ui.mascotReact(buddy, 'hop', { silent: true });
           } else {
             combo = 0;
             xpEarned += 2;
@@ -155,15 +154,15 @@ VCF.games.quiz = {
             VCF.haptics.fail();
             frame.body.classList.add('shake');
             setTimeout(function(){ frame.body.classList.remove('shake'); }, 450);
-            VCF.ui.mascotPose(buddy, 'oops');
-            setTimeout(function(){ if (buddy.isConnected) VCF.ui.mascotPose(buddy, 'explain'); }, 1100);
+            VCF.ui.mascotPose(buddy, 'oops', 'explain');
+            setTimeout(function(){ if (buddy.isConnected) VCF.audio.play('robotOops'); }, 250);
           }
           VCF.store.save();
           idx++;
           refreshHead();
 
           if (correct){
-            setTimeout(next, 850);
+            setTimeout(next, 1500); // long enough to see the robot's jump
           } else {
             U.$('.quiz-next', frame.body).classList.remove('hidden');
           }
