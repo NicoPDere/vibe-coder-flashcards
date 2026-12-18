@@ -110,7 +110,9 @@ var MOOD_POSE = { idle: 'idle', happy: 'wave', hype: 'celebrate', sad: 'oops',
 // Clips that tell a little story play once, then the robot settles back to
 // its resting loop (idle, or thinking during a quiz question).
 var ONE_SHOT = { wave: 1, celebrate: 1, oops: 1, explain: 1 };
-var CLIP_MS = { celebrate: 2600 }; // others run about 4 s
+// How long a one-shot plays before settling (each clip is a seamless loop;
+// the wave plays twice).
+var CLIP_MS = { wave: 4280, celebrate: 2200, oops: 3480, explain: 3880 };
 var POSES = ['idle','wave','thinking','explain','oops','celebrate'];
 var clipBlobs = {};
 function poseOf(mood){ return MOOD_POSE[mood] || 'idle'; }
@@ -141,22 +143,35 @@ VCF.ui.mascotSVG = function(mood, size){
 VCF.ui.mascotPose = function(wrap, mood, rest){
   if (!wrap) return;
   var m = wrap.querySelector('.mascot-3d');
-  var img = m && m.querySelector('.m-img');
+  var imgs = m ? m.querySelectorAll('.m-img') : [];
+  var img = imgs[imgs.length - 1];
   if (!img) return;
   var pose = poseOf(mood);
   rest = rest || wrap._rest || 'idle';
   m.className = 'mascot mascot-3d pose-' + pose;
-  setClip(img, pose);
+  // Cross-fade: the new clip fades in over the old one, so changing from
+  // one move to another never jumps.
+  if (!VCF.fx.reduced() && img.complete && img.naturalWidth){
+    var nimg = img.cloneNode(false);
+    nimg._blobUrl = null;
+    nimg.classList.add('m-in');
+    setClip(nimg, pose);
+    img.parentNode.appendChild(nimg);
+    var old = img;
+    setTimeout(function(){
+      if (old._blobUrl) URL.revokeObjectURL(old._blobUrl);
+      if (old.parentNode) old.parentNode.removeChild(old);
+      nimg.classList.remove('m-in');
+    }, 260);
+  } else {
+    setClip(img, pose);
+  }
   clearTimeout(wrap._restTimer);
   if (ONE_SHOT[pose] && poseOf(rest) !== pose){
     wrap._restTimer = setTimeout(function(){
       if (wrap.isConnected) VCF.ui.mascotPose(wrap, rest, rest);
-    }, CLIP_MS[pose] || 4000);
+    }, CLIP_MS[pose] || 3900);
   }
-  if (VCF.fx.reduced()) return;
-  void m.offsetWidth;
-  m.classList.add('m-swap');
-  setTimeout(function(){ m.classList.remove('m-swap'); }, 420);
 };
 // Load every clip once in the background (about 2.8 MB in total), so later
 // plays are instant and work offline.
@@ -184,7 +199,6 @@ VCF.ui.mascot = function(mood, size, rest){
     // Swap the still for the moving clip once the still is up.
     if (!VCF.fx.reduced()) setTimeout(function(){
       if (wrap.isConnected) VCF.ui.mascotPose(wrap, mood);
-      var m = wrap.querySelector('.mascot-3d'); if (m) m.classList.remove('m-swap');
     }, 60);
   }
   return wrap;
