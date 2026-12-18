@@ -403,7 +403,7 @@ VCF.ui.results = function(opts){
       '<button class="btn primary res-again">' + U.esc(opts.againLabel || 'Go again') + '</button>' +
       '<button class="btn res-done">Done</button>' +
     '</div>' +
-    '<button class="ghost-btn res-share">' + VCF.ui.icons.share + '<span>Share this score</span></button>';
+    (opts.noShare ? '' : '<button class="ghost-btn res-share">' + VCF.ui.icons.share + '<span>Share this score</span></button>');
   var rm = VCF.ui.mascot(opts.mood || 'happy', 96);
   U.$('.results-mascot', el).appendChild(rm);
   if (opts.mood !== 'sad'){
@@ -413,7 +413,8 @@ VCF.ui.results = function(opts){
   }
   U.$('.res-again', el).addEventListener('click', function(){ opts.onAgain && opts.onAgain(); });
   U.$('.res-done', el).addEventListener('click', function(){ VCF.router.back(); });
-  U.$('.res-share', el).addEventListener('click', function(){
+  var shareBtn = U.$('.res-share', el);
+  if (shareBtn) shareBtn.addEventListener('click', function(){
     VCF.fx.share(opts.shareText || ('I just scored ' +
       (opts.stats && opts.stats[0] ? opts.stats[0].value : '') +
       ' on Vibe Coder Flashcards. Learning to build with AI, one card at a time.'));

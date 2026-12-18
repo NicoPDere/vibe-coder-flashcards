@@ -98,7 +98,7 @@ VCF.games.quiz = {
         '</div>' +
         '<div class="quiz-opts">' + options(item).map(function(c){
           var label = promptMode ? c.p : (code ? c.n : VCF.cardTitle(c));
-          var cls = promptMode ? ' p-opt' : VCF.ui.nameFit(label);
+          var cls = promptMode ? ' p-opt' : VCF.ui.nameFit(label) + (code ? '' : ' plain-opt');
           // Code answers get their plain meaning once the question is answered.
           var meaning = !promptMode && code && c.t ? '<span class="opt-meaning">' + U.esc(c.t) + '</span>' : '';
           return '<button class="quiz-opt' + cls + '" data-n="' + U.esc(c.n) + '"><span class="opt-label">' + U.esc(label) + '</span>' + meaning + '</button>';

@@ -44,7 +44,7 @@ VCF.games.match = {
     frame.right.innerHTML = '<div class="match-miss" id="mMiss"></div>';
 
     frame.body.innerHTML =
-      '<div class="match-sub">Pair each name with its picture</div>' +
+      '<div class="match-sub">Tap a name, then tap the picture that goes with it</div>' +
       '<div class="match-grid" id="mGrid"></div>';
     var grid = U.$('#mGrid', frame.body);
 

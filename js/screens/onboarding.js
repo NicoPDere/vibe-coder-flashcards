@@ -78,12 +78,12 @@ VCF.screens.onboarding = {
     if (this._step === 0){
       body.innerHTML =
         '<div class="ob-mascot"></div>' +
-        '<h1 class="ob-title">Learn the words.<br><span class="grad-text">Ship the app.</span></h1>' +
+        '<h1 class="ob-title">Learn the words.<br><span class="grad-text">Build the app.</span></h1>' +
         '<p class="ob-sub">' + VCF.deckList().reduce(function(n, d){ return n + d.cards.length; }, 0) + ' illustrated flashcards that take you from "what is AI?" to building your own app: how to talk to AI, free vs paid, connectors, coding tools, and the words behind it all.</p>';
       var m = VCF.ui.mascot('hype', 130);
       U.$('.ob-mascot', body).appendChild(m);
       setTimeout(function(){ VCF.ui.mascotReact(m, 'double'); }, 450);
-      next.textContent = 'Let’s vibe';
+      next.textContent = 'Let’s start';
     }
 
     if (this._step === 1){
@@ -118,8 +118,10 @@ VCF.screens.onboarding = {
 
     if (this._step === 2){
       body.innerHTML =
-        '<h1 class="ob-title">What are you building?</h1>' +
-        '<p class="ob-sub">Pick the decks you care about. They go front and center. You can play all of them anytime.</p>' +
+        '<h1 class="ob-title">What do you want to learn?</h1>' +
+        '<p class="ob-sub">' + (self._level === 'builder' ?
+          'Pick the decks you care about. They go front and center. You can play all of them anytime.' :
+          'Start Here is picked for you. Code decks like JavaScript and SQL are for later, when you want to read the code AI writes.') + '</p>' +
         '<div class="ob-deck-grid"></div>';
       var grid = U.$('.ob-deck-grid', body);
       VCF.deckList().forEach(function(deck){
@@ -147,8 +149,8 @@ VCF.screens.onboarding = {
         { id: 'serious', name: 'Serious', sub: '~15 min a day', flames: 3 }
       ];
       body.innerHTML =
-        '<h1 class="ob-title">How hard do we vibe?</h1>' +
-        '<p class="ob-sub">Streaks are kind here. One round a day keeps the flame alive.</p>' +
+        '<h1 class="ob-title">How much time a day?</h1>' +
+        '<p class="ob-sub">Pick what feels easy. One short round a day keeps your streak going.</p>' +
         '<div class="ob-goals"></div>';
       var wrap = U.$('.ob-goals', body);
       goals.forEach(function(g){
@@ -176,12 +178,17 @@ VCF.screens.onboarding = {
         cardCount += VCF.decks[id].cards.length;
       });
       var tokens = cardCount * TOKENS_PER_CARD_YR;
+      var showTokens = this._level === 'builder';
       body.innerHTML =
         '<div class="ob-mascot ob-mascot-sm"></div>' +
-        '<h1 class="ob-title">Stop paying your AI<br>to <span class="grad-text">guess</span></h1>' +
-        '<p class="ob-sub">A vague prompt burns ~5,000 tokens in failed round-trips. Master your ' + cardCount + ' cards and that waste could add up to&hellip;</p>' +
-        '<div class="ob-tokens"><span id="obTokenNum">0</span><em>tokens saved a year*</em></div>' +
-        '<p class="ob-fine">*rough math: ~2 avoided re-prompts per concept, averaged over a year of building</p>' +
+        (showTokens ?
+          '<h1 class="ob-title">Stop paying your AI<br>to <span class="grad-text">guess</span></h1>' +
+          '<p class="ob-sub">A vague prompt burns ~5,000 tokens in failed round-trips. Master your ' + cardCount + ' cards and that waste could add up to&hellip;</p>' +
+          '<div class="ob-tokens"><span id="obTokenNum">0</span><em>tokens saved a year*</em></div>' +
+          '<p class="ob-fine">*rough math: ~2 avoided re-prompts per concept, averaged over a year of building</p>'
+        :
+          '<h1 class="ob-title">Clear words,<br><span class="grad-text">better answers</span></h1>' +
+          '<p class="ob-sub">When you know the right words, AI understands you the first time. Less going back and forth, and better results. You have ' + cardCount + ' cards to start with, a few minutes at a time.</p>') +
         '<div class="ob-links">' + (VCF.NATIVE ? 'No ads, no account' : 'Free, no ads, no account') + ' &mdash; ' +
           '<button class="ob-link" id="obShare">share it with a friend</button>' +
           (VCF.SUPPORT_URL ? ' or <a class="ob-link" href="' + VCF.SUPPORT_URL + '" target="_blank" rel="noopener">buy us a coffee</a>' : '') +
@@ -190,6 +197,7 @@ VCF.screens.onboarding = {
       U.$('.ob-mascot', body).appendChild(m2);
       // count-up (interval, not rAF — survives background tabs)
       var numEl = U.$('#obTokenNum', body);
+      if (numEl){
       var t0 = Date.now(), dur = 1400;
       var timer = setInterval(function(){
         if (!numEl.isConnected){ clearInterval(timer); return; }
@@ -198,11 +206,12 @@ VCF.screens.onboarding = {
         numEl.textContent = '~' + Math.round(tokens * eased).toLocaleString();
         if (p >= 1) clearInterval(timer);
       }, 30);
+      }
       setTimeout(function(){ VCF.audio.play('badge'); }, 1300);
       U.$('#obShare', body).addEventListener('click', function(){ VCF.fx.share(); });
       var donate = U.$('.ob-links a', body);
       if (donate) donate.addEventListener('click', function(){ VCF.shell.noteSupportIntent(); });
-      next.textContent = 'Start earning XP';
+      next.textContent = 'Start learning';
     }
 
     this.fit();

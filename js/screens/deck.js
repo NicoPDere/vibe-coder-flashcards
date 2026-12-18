@@ -38,11 +38,11 @@ VCF.screens.deck = {
         '<div class="action-go">' + VCF.ui.icons.play + '</div>' +
       '</a>' +
       '<div class="mode-row">' +
-        '<a class="mode-card" href="#/deck/' + deck.id + '/quiz">' + VCF.ui.icons.bolt + '<span>Quiz</span></a>' +
-        '<a class="mode-card" href="#/deck/' + deck.id + '/speed">' + VCF.ui.icons.timer + '<span>Speed</span></a>' +
-        '<a class="mode-card" href="#/deck/' + deck.id + '/swipe">' + VCF.ui.icons.swipe + '<span>Swipe</span></a>' +
-        '<a class="mode-card" href="#/deck/' + deck.id + '/match">' + VCF.ui.icons.grid + '<span>Match</span></a>' +
-        '<a class="mode-card" href="#/deck/' + deck.id + '/prompt">' + VCF.ui.icons.sparkle + '<span>Prompt</span></a>' +
+        '<a class="mode-card" href="#/deck/' + deck.id + '/quiz">' + VCF.ui.icons.bolt + '<span>Quiz</span><em>Pick one</em></a>' +
+        '<a class="mode-card" href="#/deck/' + deck.id + '/speed">' + VCF.ui.icons.timer + '<span>Speed</span><em>1 minute</em></a>' +
+        '<a class="mode-card" href="#/deck/' + deck.id + '/swipe">' + VCF.ui.icons.swipe + '<span>Swipe</span><em>Flip cards</em></a>' +
+        '<a class="mode-card" href="#/deck/' + deck.id + '/match">' + VCF.ui.icons.grid + '<span>Match</span><em>Pair up</em></a>' +
+        '<a class="mode-card" href="#/deck/' + deck.id + '/prompt">' + VCF.ui.icons.sparkle + '<span>Prompt</span><em>Ask better</em></a>' +
       '</div>' +
 
       (!VCF.showBuilder() && VCF.builderCount(deck) ?

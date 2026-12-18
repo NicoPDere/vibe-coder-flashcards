@@ -218,3 +218,6 @@
 .opt-meaning{display:none;font-family:var(--font-body,inherit);font-weight:500;font-size:12.5px;margin-top:4px;color:var(--dim)}
 .quiz-opt.locked .opt-meaning{display:block}
 .quiz-opt.right .opt-meaning,.quiz-opt.missed .opt-meaning{color:inherit;opacity:.85}
+
+/* Plain-word answers (non-code decks) read as words, not code */
+.quiz-opt.plain-opt{font-family:var(--font-body);letter-spacing:0}
