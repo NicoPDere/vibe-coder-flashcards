@@ -1,0 +1,37 @@
+# Bumps CACHE_VERSION in sw.js on a branch that changes the app, so phones and
+# browsers pick up the new files once the branch is merged to main.
+# Runs on branches only: main is never written to by a robot.
+name: Bump offline cache
+on:
+  push:
+    branches-ignore: [main]
+permissions:
+  contents: write
+concurrency:
+  group: cache-bump-${{ github.ref }}
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Bump if needed
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          main_v=$(git show origin/main:sw.js | grep -o "CACHE_VERSION = 'vcf-v[0-9]*'" | grep -o '[0-9]*$')
+          branch_v=$(grep -o "CACHE_VERSION = 'vcf-v[0-9]*'" sw.js | grep -o '[0-9]*$')
+          # Files that ship in the app; docs, tools and workflows don't need a bump.
+          changed=$(git diff --name-only origin/main...HEAD -- . \
+            ':!.github' ':!tools' ':!*.md' ':!LICENSE' ':!CNAME' ':!robots.txt' ':!sitemap.xml')
+          echo "main vcf-v$main_v, branch vcf-v$branch_v"
+          if [ -z "$changed" ]; then echo "No app files changed. Nothing to do."; exit 0; fi
+          if [ "$branch_v" -gt "$main_v" ]; then echo "Already bumped. Nothing to do."; exit 0; fi
+          new=$((main_v + 1))
+          sed -i "s/CACHE_VERSION = 'vcf-v[0-9]*'/CACHE_VERSION = 'vcf-v$new'/" sw.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Bump offline cache to vcf-v$new"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

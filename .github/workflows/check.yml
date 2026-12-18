@@ -1,0 +1,23 @@
+# Opens the app in a headless browser on every push and fails if any deck,
+# screen or offline-cache entry is broken. Script: tools/smoke-test.js
+name: Check app
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Smoke test
+        run: node tools/smoke-test.js
