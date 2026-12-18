@@ -66,14 +66,14 @@ VCF.games.swipe = {
             '<span class="cat-chip"><span class="cat-dot" style="background:' + color + '"></span>' +
               U.esc(d.name) + (cat ? ' · ' + U.esc(cat.label) : '') + '</span>' +
             '<div class="swipe-visual" style="color:' + color + '">' + (d.visuals[c.n] || '') + '</div>' +
-            '<div class="swipe-name' + VCF.ui.nameFit(c.n) + '">' + U.esc(c.n) + '</div>' +
+            '<div class="swipe-name' + VCF.ui.nameFit(VCF.cardTitle(c)) + '">' + U.esc(VCF.cardTitle(c)) + '</div>' +
             '<div class="swipe-desc">' + U.esc(c.d) + '</div>' +
             '<div class="fcard-hint">tap to flip</div>' +
           '</div>' +
           '<div class="swipe-face swipe-back">' +
             '<div class="back-label">Say to your AI</div>' +
             '<div class="prompt-text">&ldquo;' + U.esc(c.p) + '&rdquo;</div>' +
-            '<div class="code-row"><code>' + U.esc(c.x) + '</code></div>' +
+            VCF.ui.exampleHtml(c) +
           '</div>' +
         '</div>';
       return el;

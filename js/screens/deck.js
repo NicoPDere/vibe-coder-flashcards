@@ -45,6 +45,8 @@ VCF.screens.deck = {
         '<a class="mode-card" href="#/deck/' + deck.id + '/prompt">' + VCF.ui.icons.sparkle + '<span>Prompt</span></a>' +
       '</div>' +
 
+      (!VCF.showBuilder() && VCF.builderCount(deck) ?
+        '<p class="level-note">' + VCF.builderCount(deck) + ' Builder cards are hidden while you learn the basics. <a href="#/settings">Show them</a></p>' : '') +
       '<div class="browse-tools">' +
         '<div class="search-box">' + VCF.ui.icons.search + '<input type="search" placeholder="Search ' + deck.cards.length + ' cards…" id="deckSearch"></div>' +
         '<div class="cat-pills" id="catPills"></div>' +
@@ -89,7 +91,8 @@ VCF.screens.deck = {
     if (cat !== 'all') items = items.filter(function(c){ return c.c === cat; });
     if (q){
       items = items.filter(function(c){
-        return c.n.toLowerCase().indexOf(q) > -1 || c.d.toLowerCase().indexOf(q) > -1 ||
+        return c.n.toLowerCase().indexOf(q) > -1 || (c.t || '').toLowerCase().indexOf(q) > -1 ||
+               (c.w || '').toLowerCase().indexOf(q) > -1 || c.d.toLowerCase().indexOf(q) > -1 ||
                c.p.toLowerCase().indexOf(q) > -1 || c.x.toLowerCase().indexOf(q) > -1;
       });
     }

@@ -95,8 +95,8 @@ VCF.games.quiz = {
           (promptMode ? '<div class="quiz-hint">Which prompt gets this done?</div>' : '') +
         '</div>' +
         '<div class="quiz-opts">' + options(item).map(function(c){
-          var label = promptMode ? c.p : c.n;
-          var cls = promptMode ? ' p-opt' : VCF.ui.nameFit(c.n);
+          var label = promptMode ? c.p : VCF.cardTitle(c);
+          var cls = promptMode ? ' p-opt' : VCF.ui.nameFit(label);
           return '<button class="quiz-opt' + cls + '" data-n="' + U.esc(c.n) + '">' + U.esc(label) + '</button>';
         }).join('') + '</div>' +
         '<button class="btn primary quiz-next hidden">Next</button>';

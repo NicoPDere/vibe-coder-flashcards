@@ -32,6 +32,11 @@ VCF.screens.settings = {
         toggleRow('setFx', 'Reduce effects', 'Skip confetti and big animations', s.settings.reducedFx) +
       '</div>' +
 
+      '<h2 class="section-title">Cards</h2>' +
+      '<div class="panel">' +
+        toggleRow('setBuilder', 'Builder cards', 'Extra cards for when you build your own AI tools or use a terminal. Off keeps things beginner-friendly', s.settings.builder !== false) +
+      '</div>' +
+
       '<h2 class="section-title">Backup</h2>' +
       '<div class="panel">' +
         '<p class="set-sub" style="margin-bottom:12px">Your progress lives on this device. Export a backup before switching phones or clearing the browser.</p>' +
@@ -93,6 +98,7 @@ VCF.screens.settings = {
         this.classList.toggle('on', s.settings[key]);
         this.setAttribute('aria-checked', s.settings[key]);
         if (key === 'reducedFx') document.body.classList.toggle('reduced-fx', s.settings.reducedFx);
+        if (key === 'builder') VCF.applyLevel();
         VCF.store.save();
         VCF.audio.play(s.settings[key] ? 'toggleOn' : 'toggleOff');
         VCF.haptics.tap();
@@ -101,6 +107,7 @@ VCF.screens.settings = {
     wireToggle('setSound', 'sound');
     wireToggle('setHaptics', 'haptics');
     wireToggle('setFx', 'reducedFx');
+    wireToggle('setBuilder', 'builder');
 
     var supBtn = U.$('#btnSupport', el);
     if (supBtn) supBtn.addEventListener('click', function(){ VCF.shell.noteSupportIntent(); });
@@ -137,6 +144,7 @@ VCF.screens.settings = {
       // every screen shows the restored progress.
       var st = VCF.store.state;
       document.body.classList.toggle('reduced-fx', !!st.settings.reducedFx);
+      VCF.applyLevel();
       if (st.onboarding && st.onboarding.decks && st.onboarding.decks.length) VCF.applyDeckOrder(st.onboarding.decks);
       VCF.shell.refreshHud();
       VCF.fx.toast(saved
@@ -156,6 +164,7 @@ VCF.screens.settings = {
         return;
       }
       VCF.store.resetAll();
+      VCF.applyLevel();
       VCF.shell.refreshHud();
       VCF.fx.toast('Fresh start. Everything reset.');
       VCF.router.go('/home');

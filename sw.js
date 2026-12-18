@@ -33,6 +33,7 @@ var SHELL = [
   './js/games/match.js',
   './js/games/daily.js',
   './js/app.js',
+  './data/deck-start.js',
   './data/deck-vibe.js',
   './data/deck-prompt.js',
   './data/deck-llm.js',

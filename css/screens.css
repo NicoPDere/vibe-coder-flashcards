@@ -385,3 +385,8 @@
   .path-node.open:hover{border-color:color-mix(in srgb,var(--nc) 45%,transparent);box-shadow:none}
   .path-banner:hover{transform:none;box-shadow:none}
 }
+
+/* experience-level step: stacked rows, room for a one-line explanation */
+.ob-levels{flex-direction:column}
+.ob-levels .ob-goal{flex-direction:row;justify-content:space-between;text-align:left;gap:12px;padding:14px 16px}
+.ob-levels .ob-goal em{font-size:12px;max-width:62%;text-align:right}

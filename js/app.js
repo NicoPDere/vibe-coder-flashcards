@@ -1,6 +1,7 @@
 // Boot: load state (migrating v1 if present) -> chrome -> router -> PWA extras.
 (function(){
 VCF.store.load();
+VCF.applyLevel();
 document.body.classList.toggle('reduced-fx', !!VCF.store.state.settings.reducedFx);
 var ob = VCF.store.state.onboarding;
 if (ob && ob.done && ob.decks && ob.decks.length) VCF.applyDeckOrder(ob.decks);
