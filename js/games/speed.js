@@ -35,9 +35,11 @@ VCF.games.speed = {
         '<div class="speed-card pop-in">' +
           '<div class="speed-visual" style="color:' + color + '">' + (deck.visuals[c.n] || '') + '</div>' +
           '<div class="speed-name' + VCF.ui.nameFit(VCF.cardTitle(c)) + '">' + U.esc(VCF.cardTitle(c)) + '</div>' +
+          (VCF.cardTerm(c, deck) ? '<div class="fcard-term">' + VCF.termLabel(deck) + ' <b>' + U.esc(VCF.cardTerm(c, deck)) + '</b></div>' : '') +
           '<span class="cat-chip"><span class="cat-dot" style="background:' + color + '"></span>' + U.esc(cat ? cat.label : c.c) + '</span>' +
           '<div class="speed-desc">' + U.esc(c.d) + '</div>' +
         '</div>' +
+        '<div class="quiz-hint speed-ask">Do you know this one?</div>' +
         '<div class="speed-btns">' +
           '<button class="btn speed-skip">' + VCF.ui.icons.x + ' Skip</button>' +
           '<button class="btn primary speed-know">' + VCF.ui.icons.check + ' Know it</button>' +

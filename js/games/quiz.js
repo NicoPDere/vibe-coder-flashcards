@@ -66,7 +66,8 @@ VCF.games.quiz = {
         pill.innerHTML = VCF.ui.icons.flame + ' ' + combo + ' <b>×' + mult + '</b>';
         pill.classList.add('lit');
       } else {
-        pill.textContent = score + '/' + (idx);
+        // Question number, not a bare score: "0/0" on question one looked broken.
+        pill.textContent = Math.min(answered ? idx : idx + 1, items.length) + ' of ' + items.length;
         pill.classList.remove('lit');
       }
     }
@@ -81,6 +82,7 @@ VCF.games.quiz = {
       deck.cats.forEach(function(c){ if (c.id === card.c) cat = c; });
       var color = cat ? cat.color : deck.color;
       var visual = deck.visuals[card.n] || '';
+      var code = VCF.isCodeDeck(deck);
 
       // Both modes show only the description. Prompt Pick used to add the
       // card's name, but the right prompt usually contains that name, so it
@@ -92,12 +94,14 @@ VCF.games.quiz = {
           '<span class="cat-chip"><span class="cat-dot" style="background:' + color + '"></span>' +
             U.esc(deck.name) + (cat ? ' · ' + U.esc(cat.label) : '') + '</span>' +
           '<div class="quiz-desc">' + U.esc(card.d) + '</div>' +
-          (promptMode ? '<div class="quiz-hint">Which prompt gets this done?</div>' : '') +
+          '<div class="quiz-hint">' + (promptMode ? 'Which prompt gets this done?' : VCF.quizAsk(deck)) + '</div>' +
         '</div>' +
         '<div class="quiz-opts">' + options(item).map(function(c){
-          var label = promptMode ? c.p : VCF.cardTitle(c);
+          var label = promptMode ? c.p : (code ? c.n : VCF.cardTitle(c));
           var cls = promptMode ? ' p-opt' : VCF.ui.nameFit(label);
-          return '<button class="quiz-opt' + cls + '" data-n="' + U.esc(c.n) + '">' + U.esc(label) + '</button>';
+          // Code answers get their plain meaning once the question is answered.
+          var meaning = !promptMode && code && c.t ? '<span class="opt-meaning">' + U.esc(c.t) + '</span>' : '';
+          return '<button class="quiz-opt' + cls + '" data-n="' + U.esc(c.n) + '"><span class="opt-label">' + U.esc(label) + '</span>' + meaning + '</button>';
         }).join('') + '</div>' +
         '<button class="btn primary quiz-next hidden">Next</button>';
 

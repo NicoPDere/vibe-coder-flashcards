@@ -52,9 +52,22 @@ VCF.deckList = function(){
 
 // A card's plain-English title. `n` stays the stable key: progress and
 // pictures are stored under it, so it is never renamed. `t`, when present,
-// is what people see, with `n` shown underneath as the expert term.
+// is what people see; `e` is the expert term shown underneath it.
 VCF.cardTitle = function(card){ return card.t || card.n; };
-VCF.cardTerm = function(card){ return card.e || ''; };
+// Code decks teach real code, so their quiz answers stay as code and the
+// code name shows as "In code:" under the plain title.
+VCF.CODE_DECKS = ['js','terminal','setup','swiftui','sql','python','css','react'];
+VCF.isCodeDeck = function(deck){ return !!deck && VCF.CODE_DECKS.indexOf(deck.id) > -1; };
+VCF.cardTerm = function(card, deck){
+  if (card.e) return card.e;
+  return VCF.isCodeDeck(deck) && card.t && card.t !== card.n ? card.n : '';
+};
+VCF.termLabel = function(deck){ return VCF.isCodeDeck(deck) ? 'In code:' : 'Experts call it:'; };
+// The question each quiz asks, so nobody has to guess what to do.
+var QUIZ_ASK = { js: 'Which JavaScript does this?', python: 'Which Python does this?',
+  sql: 'Which SQL does this?', css: 'Which CSS does this?', react: 'Which React piece does this?',
+  swiftui: 'Which SwiftUI piece does this?', terminal: 'Which command does this?' };
+VCF.quizAsk = function(deck){ return QUIZ_ASK[deck.id] || 'Which one is this describing?'; };
 
 // Starter vs Builder. Cards tagged lv:'b' are for people building their own
 // AI products or working in a terminal. Beginners don't see them until they

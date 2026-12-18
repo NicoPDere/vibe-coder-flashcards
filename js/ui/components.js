@@ -235,7 +235,7 @@ VCF.ui.flashcard = function(deck, card, opts){
   var visual = deck.visuals[card.n] || '';
   var rec = VCF.store.peek(deck.id, card.n);
   var tier = VCF.srs.masteryTier(rec);
-  var title = VCF.cardTitle(card), term = VCF.cardTerm(card);
+  var title = VCF.cardTitle(card), term = VCF.cardTerm(card, deck);
 
   var wrap = U.el('div', 'fcard-wrap');
   wrap.innerHTML =
@@ -245,7 +245,7 @@ VCF.ui.flashcard = function(deck, card, opts){
           '<div class="fcard-meta">' +
             '<span class="cat-chip"><span class="cat-dot" style="background:' + color + '"></span>' + U.esc(cat ? cat.label : card.c) + '</span>' +
             '<div class="fcard-name' + VCF.ui.nameFit(title) + '">' + U.esc(title) + '</div>' +
-            (term ? '<div class="fcard-term">Experts call it: <b>' + U.esc(term) + '</b></div>' : '') +
+            (term ? '<div class="fcard-term">' + VCF.termLabel(deck) + ' <b>' + U.esc(term) + '</b></div>' : '') +
           '</div>' +
           '<div class="fcard-visual" style="color:' + color + '">' + visual + '</div>' +
         '</div>' +
@@ -306,7 +306,7 @@ VCF.ui.zoomCard = function(deck, card){
       '<div class="zoom-visual" style="color:' + color + '">' + visual + '</div>' +
       '<span class="cat-chip"><span class="cat-dot" style="background:' + color + '"></span>' + U.esc(cat ? cat.label : card.c) + '</span>' +
       '<h2 class="' + VCF.ui.nameFit(VCF.cardTitle(card)).trim() + '">' + U.esc(VCF.cardTitle(card)) + '</h2>' +
-      (VCF.cardTerm(card) ? '<div class="fcard-term zoom-term">Experts call it: <b>' + U.esc(VCF.cardTerm(card)) + '</b></div>' : '') +
+      (VCF.cardTerm(card, deck) ? '<div class="fcard-term zoom-term">' + VCF.termLabel(deck) + ' <b>' + U.esc(VCF.cardTerm(card, deck)) + '</b></div>' : '') +
       (card.w ? '<p class="fcard-when zoom-when">' + U.esc(card.w) + '</p>' : '') +
       '<p class="zoom-desc">' + U.esc(card.d) + '</p>' +
       '<div class="zoom-block"><div class="back-label">Say to your AI</div>' +

@@ -67,6 +67,7 @@ VCF.games.swipe = {
               U.esc(d.name) + (cat ? ' · ' + U.esc(cat.label) : '') + '</span>' +
             '<div class="swipe-visual" style="color:' + color + '">' + (d.visuals[c.n] || '') + '</div>' +
             '<div class="swipe-name' + VCF.ui.nameFit(VCF.cardTitle(c)) + '">' + U.esc(VCF.cardTitle(c)) + '</div>' +
+            (VCF.cardTerm(c, d) ? '<div class="fcard-term">' + VCF.termLabel(d) + ' <b>' + U.esc(VCF.cardTerm(c, d)) + '</b></div>' : '') +
             '<div class="swipe-desc">' + U.esc(c.d) + '</div>' +
             '<div class="fcard-hint">tap to flip</div>' +
           '</div>' +

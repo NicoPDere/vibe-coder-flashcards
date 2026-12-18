@@ -13,7 +13,11 @@ function todaysItems(day){
   // order: onboarding moves the decks you picked to the front, and that
   // would change which cards the seed lands on. Same day = same 10 cards
   // for everyone.
-  Object.keys(VCF.decks).sort().forEach(function(id){
+  // Beginners (Builder cards off) get no code decks: day one should not be
+  // a SwiftUI question. The pick stays deterministic for each level.
+  var ids = Object.keys(VCF.decks).sort();
+  if (!VCF.showBuilder()) ids = ids.filter(function(id){ return !VCF.isCodeDeck(VCF.decks[id]); });
+  ids.forEach(function(id){
     var deck = VCF.decks[id];
     var cards = U.shuffle(deck.cards, rng);
     cards.forEach(function(c, i){ pool.push({ deck: deck, card: c, order: rng() }); });

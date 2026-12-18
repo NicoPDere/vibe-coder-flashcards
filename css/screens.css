@@ -390,3 +390,4 @@
 .ob-levels{flex-direction:column}
 .ob-levels .ob-goal{flex-direction:row;justify-content:space-between;text-align:left;gap:12px;padding:14px 16px}
 .ob-levels .ob-goal em{font-size:12px;max-width:62%;text-align:right}
+.home-note{font-size:13px;color:var(--muted);margin:-4px 0 12px}
