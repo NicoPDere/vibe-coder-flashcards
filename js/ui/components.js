@@ -131,6 +131,13 @@ VCF.ui.mascotReact = function(wrap, kind, opts){
   setTimeout(function(){ wrap.classList.remove('m-do-' + kind); }, REACT_MS[kind]);
 };
 
+// Example: plain words first. Any code sits under its own small label so a
+// beginner can skip it (card.k = the code, when the card has some).
+VCF.ui.exampleHtml = function(card){
+  return '<div class="ex-row">' + U.esc(card.x) + '</div>' +
+    (card.k ? '<div class="code-label">What it looks like</div><div class="code-row"><code>' + U.esc(card.k) + '</code></div>' : '');
+};
+
 // --- flashcard (browse grid) ---
 VCF.ui.flashcard = function(deck, card, opts){
   opts = opts || {};
@@ -140,6 +147,7 @@ VCF.ui.flashcard = function(deck, card, opts){
   var visual = deck.visuals[card.n] || '';
   var rec = VCF.store.peek(deck.id, card.n);
   var tier = VCF.srs.masteryTier(rec);
+  var title = VCF.cardTitle(card), term = VCF.cardTerm(card);
 
   var wrap = U.el('div', 'fcard-wrap');
   wrap.innerHTML =
@@ -148,10 +156,12 @@ VCF.ui.flashcard = function(deck, card, opts){
         '<div class="fcard-top">' +
           '<div class="fcard-meta">' +
             '<span class="cat-chip"><span class="cat-dot" style="background:' + color + '"></span>' + U.esc(cat ? cat.label : card.c) + '</span>' +
-            '<div class="fcard-name' + VCF.ui.nameFit(card.n) + '">' + U.esc(card.n) + '</div>' +
+            '<div class="fcard-name' + VCF.ui.nameFit(title) + '">' + U.esc(title) + '</div>' +
+            (term ? '<div class="fcard-term">Experts call it: <b>' + U.esc(term) + '</b></div>' : '') +
           '</div>' +
           '<div class="fcard-visual" style="color:' + color + '">' + visual + '</div>' +
         '</div>' +
+        (card.w ? '<div class="fcard-when">' + U.esc(card.w) + '</div>' : '') +
         '<div class="fcard-desc">' + U.esc(card.d) + '</div>' +
         '<div class="fcard-foot">' +
           '<span class="tier-pip" title="' + VCF.ui.TIER_LABELS[tier] + '" style="background:' + VCF.ui.TIER_COLORS[tier] + '"></span>' +
@@ -162,7 +172,7 @@ VCF.ui.flashcard = function(deck, card, opts){
       '<div class="fcard-face fcard-back">' +
         '<div class="back-label">Say to your AI</div>' +
         '<div class="prompt-text">&ldquo;' + U.esc(card.p) + '&rdquo;</div>' +
-        '<div class="code-row"><code>' + U.esc(card.x) + '</code></div>' +
+        VCF.ui.exampleHtml(card) +
         '<div class="fcard-foot">' +
           '<button class="ghost-btn copy-btn">' + VCF.ui.icons.copy + '<span>Copy prompt</span></button>' +
         '</div>' +
@@ -207,12 +217,14 @@ VCF.ui.zoomCard = function(deck, card){
       '<button class="ghost-btn zoom-close">' + VCF.ui.icons.close + '</button>' +
       '<div class="zoom-visual" style="color:' + color + '">' + visual + '</div>' +
       '<span class="cat-chip"><span class="cat-dot" style="background:' + color + '"></span>' + U.esc(cat ? cat.label : card.c) + '</span>' +
-      '<h2 class="' + VCF.ui.nameFit(card.n).trim() + '">' + U.esc(card.n) + '</h2>' +
+      '<h2 class="' + VCF.ui.nameFit(VCF.cardTitle(card)).trim() + '">' + U.esc(VCF.cardTitle(card)) + '</h2>' +
+      (VCF.cardTerm(card) ? '<div class="fcard-term zoom-term">Experts call it: <b>' + U.esc(VCF.cardTerm(card)) + '</b></div>' : '') +
+      (card.w ? '<p class="fcard-when zoom-when">' + U.esc(card.w) + '</p>' : '') +
       '<p class="zoom-desc">' + U.esc(card.d) + '</p>' +
       '<div class="zoom-block"><div class="back-label">Say to your AI</div>' +
         '<div class="prompt-text">&ldquo;' + U.esc(card.p) + '&rdquo;</div></div>' +
       '<div class="zoom-block"><div class="back-label">Example</div>' +
-        '<div class="code-row"><code>' + U.esc(card.x) + '</code></div></div>' +
+        VCF.ui.exampleHtml(card) + '</div>' +
       '<div class="btn-row" style="justify-content:center">' +
         '<button class="btn primary copy-big">' + VCF.ui.icons.copy + '<span>Copy prompt</span></button>' +
         '<button class="btn card-share">' + VCF.ui.icons.share + ' Share card</button>' +
@@ -237,7 +249,7 @@ VCF.ui.zoomCard = function(deck, card){
     });
   });
   U.$('.card-share', ov).addEventListener('click', function(){
-    VCF.fx.share(card.n + ' (' + deck.name + '): ' + card.d + ' Tell your AI: "' + card.p + '"');
+    VCF.fx.share(VCF.cardTitle(card) + ' (' + deck.name + '): ' + card.d + ' Tell your AI: "' + card.p + '"');
   });
   return ov;
 };
