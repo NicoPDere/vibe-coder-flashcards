@@ -14,13 +14,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
       - name: Bump if needed
+        env:
+          TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          git fetch origin main
+          # Plain git instead of actions/checkout: this repo only allows SHA-pinned actions.
+          git init -q .
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q origin main "$GITHUB_REF_NAME"
+          git checkout -q -B "$GITHUB_REF_NAME" "origin/$GITHUB_REF_NAME"
           ver() { sed -n "s/.*CACHE_VERSION = 'vcf-v\([0-9][0-9]*\)'.*/\1/p" | head -1; }
           main_v=$(git show origin/main:sw.js | ver)
           branch_v=$(ver < sw.js)

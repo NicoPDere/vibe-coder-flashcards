@@ -1,5 +1,7 @@
 # Opens the app in a headless browser on every push and fails if any deck,
 # screen or offline-cache entry is broken. Script: tools/smoke-test.js
+# Uses no third-party actions (this repo only allows SHA-pinned actions), just
+# git and the Node.js that GitHub's Ubuntu machines come with.
 name: Check app
 on:
   push:
@@ -11,13 +13,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
+      - name: Get the code
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q .
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
       - name: Install Playwright
         run: |
+          node --version
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm init -y >/dev/null
           npm install --no-save --no-package-lock playwright
           npx playwright install --with-deps chromium
       - name: Smoke test
-        run: node tools/smoke-test.js
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node tools/smoke-test.js
