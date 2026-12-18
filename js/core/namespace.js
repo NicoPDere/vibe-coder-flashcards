@@ -40,7 +40,7 @@ if (VCF.NATIVE){
 }
 
 // Preferred display order of decks on the home screen.
-VCF.DECK_ORDER = ['vibe','prompt','llm','tools','pitfalls','js','terminal','setup','swiftui','sql','python','css','react'];
+VCF.DECK_ORDER = ['start','vibe','prompt','llm','tools','pitfalls','js','terminal','setup','swiftui','sql','python','css','react'];
 VCF.deckList = function(){
   var out = [];
   VCF.DECK_ORDER.forEach(function(id){ if (VCF.decks[id]) out.push(VCF.decks[id]); });
@@ -48,6 +48,50 @@ VCF.deckList = function(){
     if (VCF.DECK_ORDER.indexOf(id) === -1) out.push(VCF.decks[id]);
   });
   return out;
+};
+
+// A card's plain-English title. `n` stays the stable key: progress and
+// pictures are stored under it, so it is never renamed. `t`, when present,
+// is what people see; `e` is the expert term shown underneath it.
+VCF.cardTitle = function(card){ return card.t || card.n; };
+// Code decks teach real code, so their quiz answers stay as code and the
+// code name shows as "In code:" under the plain title.
+VCF.CODE_DECKS = ['js','terminal','setup','swiftui','sql','python','css','react'];
+VCF.isCodeDeck = function(deck){ return !!deck && VCF.CODE_DECKS.indexOf(deck.id) > -1; };
+VCF.cardTerm = function(card, deck){
+  if (card.e) return card.e;
+  return VCF.isCodeDeck(deck) && card.t && card.t !== card.n ? card.n : '';
+};
+VCF.termLabel = function(deck){ return VCF.isCodeDeck(deck) ? 'In code:' : 'Experts call it:'; };
+// The question each quiz asks, so nobody has to guess what to do.
+var QUIZ_ASK = { js: 'Which JavaScript does this?', python: 'Which Python does this?',
+  sql: 'Which SQL does this?', css: 'Which CSS does this?', react: 'Which React piece does this?',
+  swiftui: 'Which SwiftUI piece does this?', terminal: 'Which command does this?' };
+VCF.quizAsk = function(deck){ return QUIZ_ASK[deck.id] || 'Which one is this describing?'; };
+
+// Starter vs Builder. Cards tagged lv:'b' are for people building their own
+// AI products or working in a terminal. Beginners don't see them until they
+// switch on "Builder cards" in Settings. deck.allCards keeps the full list;
+// deck.cards is the visible set, so every game, stat and path just works.
+VCF.showBuilder = function(){
+  var s = VCF.store && VCF.store.state;
+  return !s || s.settings.builder !== false;
+};
+VCF.applyLevel = function(){
+  var on = VCF.showBuilder();
+  Object.keys(VCF.decks).forEach(function(id){
+    var d = VCF.decks[id];
+    if (!d.allCards) d.allCards = d.cards;
+    d.cards = on ? d.allCards : d.allCards.filter(function(c){ return c.lv !== 'b'; });
+    if (!d.cards.length) d.cards = d.allCards;
+    if (!d.allCats) d.allCats = d.cats;
+    d.cats = d.allCats.filter(function(cat){
+      return d.cards.some(function(c){ return c.c === cat.id; });
+    });
+  });
+};
+VCF.builderCount = function(deck){
+  return (deck.allCards || deck.cards).filter(function(c){ return c.lv === 'b'; }).length;
 };
 
 // --- tiny event bus ---

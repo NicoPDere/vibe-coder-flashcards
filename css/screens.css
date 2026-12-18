@@ -85,6 +85,7 @@
   box-shadow:0 6px 18px rgba(0,0,0,.35);
 }
 .mode-card:active{transform:scale(.93);transition-duration:.1s}
+.mode-card em{font-style:normal;font-weight:500;font-size:10px;line-height:1.2;color:var(--muted);text-align:center;margin-top:-3px}
 
 .browse-tools{position:sticky;top:calc(var(--hud-h) + var(--sat));z-index:20;
   background:linear-gradient(var(--bg) 82%,transparent);padding:6px 0 10px;margin:0 -2px}
@@ -385,3 +386,9 @@
   .path-node.open:hover{border-color:color-mix(in srgb,var(--nc) 45%,transparent);box-shadow:none}
   .path-banner:hover{transform:none;box-shadow:none}
 }
+
+/* experience-level step: stacked rows, room for a one-line explanation */
+.ob-levels{flex-direction:column}
+.ob-levels .ob-goal{flex-direction:row;justify-content:space-between;text-align:left;gap:12px;padding:14px 16px}
+.ob-levels .ob-goal em{font-size:12px;max-width:62%;text-align:right}
+.home-note{font-size:13px;color:var(--muted);margin:-4px 0 12px}

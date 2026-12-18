@@ -28,6 +28,8 @@ VCF.screens.home = {
     var plat = VCF.platform();
     var showNudge = !VCF.NATIVE && plat !== 'desktop' && s.xp > 0 && !nudgeDismissed();
     var storeUrl = showNudge ? VCF.STORE_URLS[plat] : '';
+    // Beginners see the AI decks first and the code decks in their own section.
+    var beginner = !VCF.showBuilder();
 
     var el = U.el('div', 'screen home-screen');
     el.innerHTML =
@@ -86,7 +88,11 @@ VCF.screens.home = {
       '<div class="panel quests-panel" id="questsPanel"></div>' +
 
       '<h2 class="section-title">Decks</h2>' +
-      '<div class="deck-grid"></div>' +
+      '<div class="deck-grid" id="deckGrid"></div>' +
+      (beginner ?
+        '<h2 class="section-title">When you\u2019re ready to see code</h2>' +
+        '<p class="home-note">These decks teach the code your AI writes. Skip them until you are curious.</p>' +
+        '<div class="deck-grid" id="codeGrid"></div>' : '') +
 
       '<div class="home-footer">Tap a deck to browse, flip to learn, play to remember.</div>';
 
@@ -120,11 +126,11 @@ VCF.screens.home = {
       });
     }
 
-    var grid = U.$('.deck-grid', el);
+    var grid = U.$('#deckGrid', el), codeGrid = U.$('#codeGrid', el);
     VCF.deckList().forEach(function(deck, i){
       var tile = VCF.ui.deckTile(deck);
       tile.style.animationDelay = (i * 0.06) + 's';
-      grid.appendChild(tile);
+      (codeGrid && VCF.isCodeDeck(deck) ? codeGrid : grid).appendChild(tile);
     });
 
     root.appendChild(el);

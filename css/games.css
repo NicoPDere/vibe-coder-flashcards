@@ -210,3 +210,14 @@
 .mt-name.n-xlong{font-size:10.5px;line-height:1.25}
 /* only break inside a word as a genuine last resort */
 .swipe-name,.speed-name,.mt-name,.fcard-name{word-break:normal;overflow-wrap:break-word;hyphens:none}
+
+/* The question each round asks: clear enough that nobody wonders what to do. */
+.quiz-hint{font-size:15px;font-weight:700;color:var(--text);margin-top:14px;font-family:var(--font-display)}
+.speed-ask{margin:10px 0 4px}
+.opt-label{display:block}
+.opt-meaning{display:none;font-family:var(--font-body,inherit);font-weight:500;font-size:12.5px;margin-top:4px;color:var(--dim)}
+.quiz-opt.locked .opt-meaning{display:block}
+.quiz-opt.right .opt-meaning,.quiz-opt.missed .opt-meaning{color:inherit;opacity:.85}
+
+/* Plain-word answers (non-code decks) read as words, not code */
+.quiz-opt.plain-opt{font-family:var(--font-body);letter-spacing:0}

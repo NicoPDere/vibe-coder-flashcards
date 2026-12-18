@@ -48,8 +48,11 @@ VCF.screens.stats = {
       '</div>' +
 
       '<div class="panel tokens-panel">' +
+        (VCF.showBuilder() ?
         '<div class="set-text"><div class="set-label">~' + (t.known * 4200).toLocaleString() + ' tokens/year saved</div>' +
-        '<div class="set-sub">Rough math: every known concept skips ~2 failed AI round-trips</div></div>' +
+        '<div class="set-sub">Rough math: every known concept skips ~2 failed AI round-trips</div></div>' :
+        '<div class="set-text"><div class="set-label">Known and Mastered</div>' +
+        '<div class="set-sub">Known means you have got a card right a few times. Mastered means you keep getting it right, days apart.</div></div>') +
       '</div>' +
 
       '<h2 class="section-title">Last 5 weeks</h2>' +

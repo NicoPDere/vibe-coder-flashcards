@@ -23,9 +23,10 @@ VCF.games.swipe = {
     if (!queue.length){
       frame.body.appendChild(VCF.ui.results({
         title: fixMode ? 'Nothing to fix!' : 'All caught up!',
-        subtitle: fixMode ? 'No repeat offenders in your history. Keep playing!' : 'Nothing due right now. Come back later or play a quiz.',
+        subtitle: fixMode ? 'You have not got any cards wrong yet. Any card you miss in a game shows up here to practise.' : 'Nothing due right now. Come back later or play a quiz.',
         mood: 'happy',
         stats: [],
+        noShare: true,
         againLabel: 'Home',
         onAgain: function(){ VCF.router.go('/home'); }
       }));
@@ -48,7 +49,7 @@ VCF.games.swipe = {
         '<button class="round-btn btn-undo" title="Undo">' + VCF.ui.icons.undo + '</button>' +
         '<button class="round-btn btn-know" title="Know it">' + VCF.ui.icons.check + '</button>' +
       '</div>' +
-      '<div class="swipe-hint">Swipe right if you know it · tap to flip</div>';
+      '<div class="swipe-hint">Tap the card to flip it. Swipe right or press ✓ if you know it, left or ✕ to see it again.</div>';
 
     var stack = U.$('#swStack', frame.body);
     var stampKnow = U.$('.stamp-know', frame.body);
@@ -66,14 +67,15 @@ VCF.games.swipe = {
             '<span class="cat-chip"><span class="cat-dot" style="background:' + color + '"></span>' +
               U.esc(d.name) + (cat ? ' · ' + U.esc(cat.label) : '') + '</span>' +
             '<div class="swipe-visual" style="color:' + color + '">' + (d.visuals[c.n] || '') + '</div>' +
-            '<div class="swipe-name' + VCF.ui.nameFit(c.n) + '">' + U.esc(c.n) + '</div>' +
+            '<div class="swipe-name' + VCF.ui.nameFit(VCF.cardTitle(c)) + '">' + U.esc(VCF.cardTitle(c)) + '</div>' +
+            (VCF.cardTerm(c, d) ? '<div class="fcard-term">' + VCF.termLabel(d) + ' <b>' + U.esc(VCF.cardTerm(c, d)) + '</b></div>' : '') +
             '<div class="swipe-desc">' + U.esc(c.d) + '</div>' +
             '<div class="fcard-hint">tap to flip</div>' +
           '</div>' +
           '<div class="swipe-face swipe-back">' +
             '<div class="back-label">Say to your AI</div>' +
             '<div class="prompt-text">&ldquo;' + U.esc(c.p) + '&rdquo;</div>' +
-            '<div class="code-row"><code>' + U.esc(c.x) + '</code></div>' +
+            VCF.ui.exampleHtml(c) +
           '</div>' +
         '</div>';
       return el;

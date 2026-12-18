@@ -11,7 +11,7 @@ function defaultState(){
     createdAt: now,
     updatedAt: now,
     xp: 0,
-    settings: { sound: true, haptics: true, reducedFx: false },
+    settings: { sound: true, haptics: true, reducedFx: false, builder: false },
     streak: { current: 0, best: 0, lastDay: null },
     daysActive: {},            // 'YYYY-MM-DD' -> xp earned that day
     daily: { date: null, done: false, score: 0, completions: 0, perfects: 0 },
@@ -50,6 +50,9 @@ VCF.store = {
   // Ensure newly-added fields exist on older v2 blobs.
   _fill: function(s){
     var d = defaultState();
+    // People who saved progress before levels existed already saw every
+    // card: keep it that way for them. Only brand-new users start on Starter.
+    if (s.settings && s.settings.builder == null) s.settings.builder = true;
     Object.keys(d).forEach(function(k){ if (s[k] == null) s[k] = d[k]; });
     Object.keys(d.settings).forEach(function(k){ if (s.settings[k] == null) s.settings[k] = d.settings[k]; });
     if (!s.quests || !s.quests.items) s.quests = d.quests;
